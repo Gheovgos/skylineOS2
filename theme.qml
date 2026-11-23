@@ -928,6 +928,7 @@ FocusScope {
         currentCollection = -1;
         api.memory.unset('Last Collection');
         homeSfx.play();
+        if (api.secondary.available) api.secondary.load("SecondScreenHome.qml")
     }
 
     SecondScreenHome {
