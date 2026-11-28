@@ -16,7 +16,6 @@ import "layer_help"
 import "layer_buttons"
 import "layer_detail"
 import "Lists"
-import "layer_2ds"
 import "resources" as Resources
 
 FocusScope {
@@ -928,12 +927,11 @@ FocusScope {
         currentCollection = -1;
         api.memory.unset('Last Collection');
         homeSfx.play();
-        if (api.secondary.available) api.secondary.load(Qt.resolvedUrl("SecondScreenHome.qml"))
+        api.secondary.load(Qt.resolvedUrl("layer_2ds/SecondScreenHome.qml"));
+        api.secondary.game = currentGame;
     }
 
-    SecondScreenHome {
-        id: secondScreenHome
-    }
+    onCurrentGameChanged: api.secondary.game = currentGame
 
     // Home screen
     HomeScreen {
