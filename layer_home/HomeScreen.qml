@@ -668,6 +668,8 @@ FocusScope {
                     id: statusIcons
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.right: parent.right
+                    //debugLevel: 95            DEBUG, USE IT IF YOUR DEVICE DOES NOT HAVE THE BATTERY
+                    //debugCharging: true       HARDCODED AND FOR TESTING ONLY
                 }
             }
         }

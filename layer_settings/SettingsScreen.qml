@@ -125,6 +125,12 @@ FocusScope {
             type: "toggle"
         }
         ListElement {
+            settingName: "Charging Color"
+            settingSubtitle: "(Hex)"
+            setting: "#4CD964"
+            type: "input"
+        }
+        ListElement {
             settingName: "Display Wifi Icon"
             settingSubtitle: ""
             setting: "No,Yes"
@@ -566,6 +572,8 @@ FocusScope {
                 function saveSetting() {
                     if (type === "input") {
                         api.memory.set(settingName, currentInput);
+                        if (settingName === "Charging Color")
+                            refreshSettings();
                     } else {
                         api.memory.set(settingName + 'Index', savedIndex);
                         api.memory.set(settingName, settingList[savedIndex]);
@@ -922,6 +930,7 @@ FocusScope {
         api.memory.unset("Background TransparencyIndex");
         api.memory.unset("Multi User");
         api.memory.unset("Multi UserIndex");
+        api.memory.unset("Charging Color");
         api.memory.unset("Cache Scraped Backgrounds");
         api.memory.unset("Cache Scraped BackgroundsIndex");
         raLoginStatus = "";
