@@ -222,6 +222,7 @@ FocusScope {
             fillMode: Image.PreserveAspectCrop
             smooth: true
             asynchronous: true
+            opacity: 0
             visible: {
                 if (typeof (api.memory.get("Game Background") != "undefined") && api.memory.get("Game Background") === "Yes") {
                     return status === Image.Ready;
@@ -229,22 +230,29 @@ FocusScope {
                     return false;
             }
 
-            Behavior on source {
-                SequentialAnimation {
-                    NumberAnimation {
-                        target: globalBackground
-                        property: "opacity"
-                        to: 0
-                        duration: 200
-                    }
-                    PropertyAction {}
-                    NumberAnimation {
-                        target: globalBackground
-                        property: "opacity"
-                        to: 1
-                        duration: 200
-                    }
+            onSourceChanged: {
+                opacity = 0;
+                if (status === Image.Ready)
+                    fadeIn.restart();
+            }
+
+            onStatusChanged: {
+                if (status === Image.Ready) {
+                    fadeIn.restart();
+                } else {
+                    fadeIn.stop();
+                    opacity = 0;
                 }
+            }
+
+            NumberAnimation {
+                id: fadeIn
+                target: globalBackground
+                property: "opacity"
+                from: 0
+                to: 1
+                duration: 750
+                easing.type: Easing.OutCubic
             }
 
             Rectangle {

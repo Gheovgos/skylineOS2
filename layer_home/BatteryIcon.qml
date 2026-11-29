@@ -8,40 +8,38 @@ Item {
     property color tint: "white"
     property color lowTint: "#EF4444"
 
-    readonly property bool low: level <= 20 && !charging
+    readonly property bool low: level <= 15 && !charging
     readonly property color activeTint: low ? lowTint : tint
-    readonly property real capWidth: Math.max(2, Math.round(height * 0.14))
-    readonly property real capGap: Math.max(1, Math.round(height * 0.06))
-    readonly property real stroke: Math.max(1.5, Math.round(height * 0.09))
-    readonly property real inset: stroke + Math.max(1, Math.round(height * 0.07))
+    readonly property real stroke: Math.max(1.5, height * 0.1)
+    readonly property real pad: Math.max(1, height * 0.08)
+    readonly property real nubWidth: Math.max(2, height * 0.16)
 
     Rectangle {
         id: body
-        anchors.verticalCenter: parent.verticalCenter
-        width: battery.width - battery.capWidth - battery.capGap
+        width: battery.width - battery.nubWidth
         height: battery.height
-        radius: height * 0.32
+        radius: height * 0.2
         color: "transparent"
         border.width: battery.stroke
         border.color: battery.activeTint
 
         Rectangle {
-            x: battery.inset
+            x: battery.stroke + battery.pad
             anchors.verticalCenter: parent.verticalCenter
-            height: parent.height - battery.inset * 2
-            width: Math.max(0, Math.round((parent.width - battery.inset * 2) * Math.min(100, Math.max(0, battery.level)) / 100))
-            radius: height * 0.3
+            height: parent.height - (battery.stroke + battery.pad) * 2
+            width: Math.max(0, Math.round((parent.width - (battery.stroke + battery.pad) * 2) * Math.min(100, Math.max(0, battery.level)) / 100))
+            radius: height * 0.2
             color: battery.activeTint
             visible: width > 0
         }
     }
 
     Rectangle {
-        x: body.width + battery.capGap
+        x: body.width - battery.stroke
         anchors.verticalCenter: parent.verticalCenter
-        width: battery.capWidth
+        width: battery.nubWidth + battery.stroke
         height: Math.round(body.height * 0.4)
-        radius: width / 2
+        radius: battery.nubWidth * 0.5
         color: battery.activeTint
     }
 }
