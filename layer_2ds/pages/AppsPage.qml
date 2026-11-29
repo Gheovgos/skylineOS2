@@ -5,7 +5,7 @@ Item {
     id: page
 
     property var pal
-    readonly property string collectionName: "Android"
+    readonly property string collectionName: "Apps"
 
     function clampSetting(key, fallback, min, max) {
         var value = parseInt(api.memory.get(key));

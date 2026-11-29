@@ -11,7 +11,7 @@ Rectangle {
     readonly property real barHeight: Math.round(height * 0.12)
 
     readonly property var tabs: [
-        { icon: "\uf009", page: "pages/AppsPage.qml" }
+        { icon: "\uf009", label: "Apps", page: "pages/AppsPage.qml" }
     ]
 
     function showTab() {
@@ -69,49 +69,75 @@ Rectangle {
         id: tabBar
         anchors {
             top: parent.top
-            topMargin: Math.round(root.height * 0.025)
-            left: parent.left
-            right: parent.right
+            topMargin: Math.round(root.height * 0.03)
+            horizontalCenter: parent.horizontalCenter
         }
+        width: dock.width
         height: root.barHeight
 
-        Row {
-            id: tabRow
-            anchors {
-                left: parent.left
-                leftMargin: Math.round(root.width * 0.04)
-            }
+        Rectangle {
+            id: dock
+
+            readonly property real pad: Math.round(height * 0.1)
+
             height: parent.height
-            spacing: Math.round(root.width * 0.012)
+            width: dockRow.width + pad * 2
+            radius: height / 2
+            color: pal.button
 
-            Repeater {
-                model: root.tabs
+            Row {
+                id: dockRow
+                anchors.centerIn: parent
+                spacing: dock.pad
 
-                delegate: Rectangle {
-                    readonly property bool active: index === root.currentTab
+                Repeater {
+                    model: root.tabs
 
-                    width: Math.round(root.width * 0.15)
-                    height: active ? tabRow.height : Math.round(tabRow.height * 0.84)
-                    y: tabRow.height - height
-                    radius: height * 0.28
-                    color: active ? pal.accent : pal.button
+                    delegate: Rectangle {
+                        id: tab
 
-                    Behavior on height {
-                        NumberAnimation { duration: 120 }
-                    }
+                        readonly property bool active: index === root.currentTab
+                        readonly property real slot: dock.height - dock.pad * 2
 
-                    Text {
-                        anchors.centerIn: parent
-                        text: modelData.icon
-                        font.family: pal.iconFont
-                        font.pixelSize: Math.round(parent.height * 0.46)
-                        color: parent.active ? "white" : pal.text
-                        opacity: parent.active ? 1.0 : 0.7
-                    }
+                        width: active ? slot + label.implicitWidth + slot * 0.35 : slot
+                        height: slot
+                        radius: height / 2
+                        color: active ? pal.accent : "transparent"
+                        clip: true
 
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: root.currentTab = index
+                        Behavior on width {
+                            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                        }
+
+                        Text {
+                            id: icon
+                            width: tab.slot
+                            height: tab.slot
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            text: modelData.icon
+                            font.family: pal.iconFont
+                            font.pixelSize: Math.round(tab.slot * 0.44)
+                            color: tab.active ? "white" : pal.text
+                            opacity: tab.active ? 1.0 : 0.65
+                        }
+
+                        Text {
+                            id: label
+                            anchors.left: icon.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: modelData.label
+                            font.family: pal.font
+                            font.bold: true
+                            font.pixelSize: Math.round(tab.slot * 0.36)
+                            color: "white"
+                            opacity: tab.active ? 1.0 : 0.0
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: root.currentTab = index
+                        }
                     }
                 }
             }
@@ -122,6 +148,7 @@ Rectangle {
         id: pageLoader
         anchors {
             top: tabBar.bottom
+            topMargin: Math.round(root.height * 0.01)
             left: parent.left
             right: parent.right
             bottom: parent.bottom
