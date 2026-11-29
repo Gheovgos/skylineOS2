@@ -274,6 +274,14 @@ FocusScope {
         return typeof (hiddenApps.find(i => i.includes(title))) != "undefined";
     }
 
+    function isSelectKey(event) {
+        return event.key === 0x10000A || event.key === Qt.Key_Select;
+    }
+
+    readonly property bool secondaryPagingActive: homeScreen.activeFocus
+
+    onSecondaryPagingActiveChanged: api.memory.set("Second Screen Paging", secondaryPagingActive ? "Yes" : "No")
+
     readonly property bool hideAndroidApps: {
         var mode = api.memory.has("Android Apps on Home") ? api.memory.get("Android Apps on Home") : "Auto";
         if (mode === "Hide")
@@ -954,6 +962,8 @@ FocusScope {
         state: "homescreen";
         refreshSettings();
         popToStackTimer();
+
+        api.memory.set("Second Screen Paging", homeScreen.activeFocus ? "Yes" : "No");
 
         currentCollection = -1;
         api.memory.unset('Last Collection');

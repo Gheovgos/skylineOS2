@@ -376,7 +376,7 @@ ListView {
             }
         }
 
-        if (api.keys.isNextPage(event) && !event.isAutoRepeat) {
+        if (isSelectKey(event) && !event.isAutoRepeat) {
             event.accepted = true;
             if (currentGame && currentIndex !== softCount)
                 requestHideApp(currentGame.title);

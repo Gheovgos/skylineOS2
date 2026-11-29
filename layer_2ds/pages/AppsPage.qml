@@ -28,6 +28,10 @@ Item {
         return fallback;
     }
 
+    function pageBy(delta) {
+        pager.currentIndex = Math.max(0, Math.min(page.pageCount - 1, pager.currentIndex + delta));
+    }
+
     readonly property int columns: clampSetting("Second Screen Apps Columns", 4, 1, 8)
     readonly property int rows: clampSetting("Second Screen Apps Rows", 2, 1, 6)
     readonly property int pageSize: columns * rows

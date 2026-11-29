@@ -20,6 +20,22 @@ Rectangle {
 
     color: pal.main
 
+    focus: true
+
+    Keys.onPressed: {
+        if (event.isAutoRepeat || api.memory.get("Second Screen Paging") !== "Yes")
+            return;
+        if (!pageLoader.item || typeof pageLoader.item.pageBy !== "function")
+            return;
+        if (api.keys.isPrevPage(event)) {
+            event.accepted = true;
+            pageLoader.item.pageBy(-1);
+        } else if (api.keys.isNextPage(event)) {
+            event.accepted = true;
+            pageLoader.item.pageBy(1);
+        }
+    }
+
     onCurrentTabChanged: showTab()
     Component.onCompleted: showTab()
 
