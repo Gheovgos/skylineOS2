@@ -19,7 +19,7 @@ ListView {
 
     preferredHighlightBegin: vpx(0)
     preferredHighlightEnd: preferredHighlightBegin + homeLayout.height * homeLayout.cardScale
-    highlightRangeMode: ListView.StrictlyEnforceRange
+    highlightRangeMode: ListView.ApplyRange
     snapMode: ListView.SnapToItem
     highlightMoveDuration: 100
     highlightMoveVelocity: -1

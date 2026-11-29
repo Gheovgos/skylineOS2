@@ -37,6 +37,13 @@ FocusScope {
         }
 
         ListElement {
+            settingName: "Cache Scraped Backgrounds"
+            settingSubtitle: "(Saves the background URLs on disk)"
+            setting: "No,Yes"
+            type: "toggle"
+        }
+
+        ListElement {
             settingName: "Show Hidden Apps"
             settingSubtitle: ""
             setting: "Yes,No"
@@ -894,6 +901,8 @@ FocusScope {
         api.memory.unset("Background TransparencyIndex");
         api.memory.unset("Multi User");
         api.memory.unset("Multi UserIndex");
+        api.memory.unset("Cache Scraped Backgrounds");
+        api.memory.unset("Cache Scraped BackgroundsIndex");
         raLoginStatus = "";
         selectSfx.play();
     }

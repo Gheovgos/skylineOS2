@@ -632,21 +632,24 @@ function fetchScrapedBackgroundList(title, callback) {
 function fetchScrapedBackground(title, callback) {
   if (!title) { callback(""); return; }
 
+  var useCache = api.memory.get("Cache Scraped Backgrounds") === "Yes";
   var cacheKey = "SGDB_BG::" + title;
-  if (api.memory.has(cacheKey)) {
+  if (useCache && api.memory.has(cacheKey)) {
     callback(api.memory.get(cacheKey));
     return;
   }
 
   sgdbSearchGame(title, function (gameId) {
     if (!gameId) {
-      api.memory.set(cacheKey, "");
+      if (useCache)
+        api.memory.set(cacheKey, "");
       callback("");
       return;
     }
     sgdbGetHero(gameId, function (url) {
       var result = url || "";
-      api.memory.set(cacheKey, result);
+      if (useCache)
+        api.memory.set(cacheKey, result);
       callback(result);
     });
   });

@@ -338,11 +338,9 @@ FocusScope {
         color: theme.button
         clip: true
 
-        AnimatedImage {
+        Image {
             id: bgImage
             anchors.fill: parent
-            playing: true
-            cache: !root.usingScraped
             source: currentGame ? (currentGame.assets.background || currentGame.assets.screenshots[0] || scrapedBackground || "") : ""
             visible: source !== ""
             fillMode: Image.PreserveAspectCrop
