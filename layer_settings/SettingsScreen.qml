@@ -330,6 +330,18 @@ FocusScope {
             type: "input"
         }
         ListElement {
+            settingName: "IGDB Client ID"
+            settingSubtitle: ""
+            setting: ""
+            type: "input"
+        }
+        ListElement {
+            settingName: "IGDB Client Secret"
+            settingSubtitle: ""
+            setting: ""
+            type: "input"
+        }
+        ListElement {
             settingName: "Exophase User ID"
             settingSubtitle: ""
             setting: ""

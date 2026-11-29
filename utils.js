@@ -879,38 +879,25 @@ function fetchExophaseGamesList(playerId, callback) {
   }
 
   var xhr = new XMLHttpRequest();
-  xhr.onreadystatechange = function () {
+    xhr.onreadystatechange = function () {
     if (xhr.readyState !== XMLHttpRequest.DONE)
-        return;
+      return;
 
-    console.log("Exophase HTTP status:", xhr.status);
-    console.log("Content-Type:", xhr.getResponseHeader("content-type"));
-    console.log("CF-Mitigated:", xhr.getResponseHeader("cf-mitigated"));
+    console.log("Exophase HTTP:", xhr.status, "CF-Mitigated:", xhr.getResponseHeader("cf-mitigated"), "Content-Type:", xhr.getResponseHeader("content-type"));
 
     if (xhr.status !== 200) {
-    var mitigated = xhr.getResponseHeader("cf-mitigated");
-    var contentType = xhr.getResponseHeader("content-type");
-
-    console.log("HTTP:", xhr.status);
-    console.log("CF-Mitigated:", mitigated);
-    console.log("Content-Type:", contentType);
-
-    if (mitigated === "challenge") {
-        console.log("Cloudflare challenge ricevuta: non è una normale risposta API.");
+      resolveAll(null);
+      return;
     }
 
-    resolveAll(null);
-    return;
-}
-
-
+    var data = null;
     try {
-        resolveAll(data);
+      data = JSON.parse(xhr.responseText);
     } catch (e) {
-        console.log("Exophase games parse error:", e);
-        resolveAll(null);
+      console.log("Exophase games parse error:", e);
     }
-};
+    resolveAll(data);
+  };
 
   xhr.onerror = function () { resolveAll(null); };
   xhr.open("GET", "https://api.exophase.com/public/player/" + playerId + "/games?page=1");
@@ -941,9 +928,6 @@ function fetchExophaseGames(playerId, callback) {
   };
   xhr.onerror = function () { console.log("Exophase games network error"); callback(null); };
   xhr.open("GET", "https://api.exophase.com/public/player/" + playerId + "/games?page=1");
-  xhr.setRequestHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36");
-  xhr.setRequestHeader("Referer", "https://www.exophase.com/");
-  xhr.setRequestHeader("Accept", "application/json, text/plain, */*");
   xhr.send();
 }
 
@@ -970,9 +954,6 @@ function fetchExophaseEarned(playerId, gameId, callback) {
   };
   xhr.onerror = function () { console.log("Exophase earned network error"); callback(null); };
   xhr.open("GET", "https://api.exophase.com/public/player/" + playerId + "/game/" + gameId + "/earned");
-  xhr.setRequestHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36");
-  xhr.setRequestHeader("Referer", "https://www.exophase.com/");
-  xhr.setRequestHeader("Accept", "application/json, text/plain, */*");
   xhr.send();
 }
 
@@ -1027,9 +1008,136 @@ function fetchExophaseAchievements(title, playerId, callback) {
     };
     earnedXhr.onerror = function () { callback(null); };
     earnedXhr.open("GET", "https://api.exophase.com/public/player/" + match.master_playerid + "/game/" + match.master_id + "/earned");
-    xhr.setRequestHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36");
-    xhr.setRequestHeader("Referer", "https://www.exophase.com/");
-    xhr.setRequestHeader("Accept", "application/json, text/plain, */*");
     earnedXhr.send();
+  });
+}
+
+var _igdbToken = { value: "", expires: 0 };
+var _igdbCache = {};
+
+function _hoursFromSeconds(seconds) {
+  return seconds > 0 ? Math.round(seconds / 360) / 10 : 0;
+}
+
+function _igdbAuth(callback) {
+  if (_igdbToken.value && Date.now() < _igdbToken.expires) {
+    callback(_igdbToken.value);
+    return;
+  }
+
+  var clientId = api.memory.get("IGDB Client ID");
+  var clientSecret = api.memory.get("IGDB Client Secret");
+  if (!clientId || !clientSecret) {
+    console.log("IGDB: Client ID / Client Secret non impostati");
+    callback(null);
+    return;
+  }
+
+  var xhr = new XMLHttpRequest();
+  xhr.onreadystatechange = function () {
+    if (xhr.readyState !== XMLHttpRequest.DONE)
+      return;
+    console.log("IGDB auth:", xhr.status);
+    var token = null;
+    if (xhr.status === 200) {
+      try {
+        var d = JSON.parse(xhr.responseText);
+        token = d.access_token || null;
+        if (token)
+          _igdbToken = { value: token, expires: Date.now() + Math.max(0, d.expires_in - 3600) * 1000 };
+      } catch (e) {
+        console.log("IGDB auth parse error:", e);
+      }
+    }
+    callback(token);
+  };
+  xhr.onerror = function () {
+    console.log("IGDB auth network error");
+    callback(null);
+  };
+  xhr.open("POST", "https://id.twitch.tv/oauth2/token?client_id=" + encodeURIComponent(clientId) + "&client_secret=" + encodeURIComponent(clientSecret) + "&grant_type=client_credentials");
+  xhr.send();
+}
+
+function _igdbQuery(endpoint, token, body, callback) {
+  var xhr = new XMLHttpRequest();
+  xhr.onreadystatechange = function () {
+    if (xhr.readyState !== XMLHttpRequest.DONE)
+      return;
+    console.log("IGDB " + endpoint + ":", xhr.status);
+    if (xhr.status === 401)
+      _igdbToken = { value: "", expires: 0 };
+    if (xhr.status !== 200) {
+      console.log("IGDB body:", xhr.responseText.substring(0, 200));
+      callback(null);
+      return;
+    }
+    try {
+      callback(JSON.parse(xhr.responseText));
+    } catch (e) {
+      console.log("IGDB parse error:", e);
+      callback(null);
+    }
+  };
+  xhr.onerror = function () {
+    console.log("IGDB network error");
+    callback(null);
+  };
+  xhr.open("POST", "https://api.igdb.com/v4/" + endpoint);
+  xhr.setRequestHeader("Client-ID", api.memory.get("IGDB Client ID"));
+  xhr.setRequestHeader("Authorization", "Bearer " + token);
+  xhr.setRequestHeader("Accept", "application/json");
+  xhr.setRequestHeader("Content-Type", "text/plain");
+  xhr.send(body);
+}
+
+function fetchTimeToBeat(title, callback) {
+  if (!title) { callback(null); return; }
+
+  var cleanTitle = _rawgCleanTitle(title);
+  var key = cleanTitle.toLowerCase();
+  if (_igdbCache[key] !== undefined) {
+    callback(_igdbCache[key]);
+    return;
+  }
+
+  _igdbAuth(function (token) {
+    if (!token) {
+      callback(null);
+      return;
+    }
+
+    var escaped = cleanTitle.replace(/\\/g, "").replace(/"/g, "");
+    _igdbQuery("games", token, 'search "' + escaped + '"; fields name; limit 10;', function (games) {
+      if (!games || games.length === 0) {
+        callback(null);
+        return;
+      }
+
+      var best = games[0];
+      for (var i = 0; i < games.length; i++) {
+        if (_rawgCleanTitle(games[i].name || "").toLowerCase() === key) {
+          best = games[i];
+          break;
+        }
+      }
+
+      _igdbQuery("game_time_to_beats", token, "fields hastily,normally,completely,count; where game_id = " + best.id + ";", function (times) {
+        if (times === null) {
+          callback(null);
+          return;
+        }
+        var t = times.length > 0 ? times[0] : {};
+        var result = {
+          name: best.name,
+          fast: _hoursFromSeconds(t.hastily),
+          normal: _hoursFromSeconds(t.normally),
+          complete: _hoursFromSeconds(t.completely),
+          count: t.count || 0
+        };
+        _igdbCache[key] = result;
+        callback(result);
+      });
+    });
   });
 }
