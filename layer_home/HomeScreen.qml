@@ -3,6 +3,7 @@ import QtGraphicalEffects 1.12
 import QtQuick.Layouts 1.11
 import "../utils.js" as Utils
 import "qrc:/qmlutils" as PegasusUtils
+import "../global"
 
 FocusScope {
     id: root
@@ -647,7 +648,7 @@ FocusScope {
 
             Item {
                 id: statusArea
-                width: statusPill.width
+                width: statusIcons.width
                 height: Math.round(screenheight * 0.0833)
                 anchors {
                     top: parent.top
@@ -655,120 +656,10 @@ FocusScope {
                     rightMargin: vpx(15)
                 }
 
-                Item {
-                    id: statusPill
-                    height: Math.round(screenheight * 0.0611)
-                    width: statusRow.width + vpx(44)
+                StatusIcons {
+                    id: statusIcons
                     anchors.verticalCenter: parent.verticalCenter
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: height / 2
-                        color: theme.button
-                        opacity: 0.88
-                        layer.enabled: enableDropShadows
-                        layer.effect: DropShadow {
-                            transparentBorder: true
-                            horizontalOffset: 0
-                            verticalOffset: vpx(3)
-                            radius: 10
-                            samples: 20
-                            color: "#40000000"
-                        }
-                    }
-
-                    Row {
-                        id: statusRow
-                        anchors.centerIn: parent
-                        spacing: vpx(14)
-
-                        Text {
-                            id: sysTime
-                            property var timeSetting: (settings.timeFormat === "12hr") ? "h:mmap" : "hh:mm"
-                            function set() {
-                                sysTime.text = Qt.formatTime(new Date(), timeSetting);
-                            }
-                            Timer {
-                                interval: 60000
-                                repeat: true
-                                running: true
-                                triggeredOnStart: true
-                                onTriggered: sysTime.set()
-                            }
-                            onTimeSettingChanged: sysTime.set()
-                            anchors.verticalCenter: parent.verticalCenter
-                            color: theme.text
-                            font.family: titleFont.name
-                            font.weight: Font.Bold
-                            font.letterSpacing: 1
-                            font.pixelSize: Math.round(screenheight * 0.026)
-                            font.capitalization: Font.SmallCaps
-                        }
-
-                        Text {
-                            id: batteryPercentage
-                            text: homeScreenContainer.batteryStatus + "%"
-                            anchors.verticalCenter: parent.verticalCenter
-                            color: theme.text
-                            font.family: titleFont.name
-                            font.weight: Font.Bold
-                            font.pixelSize: Math.round(screenheight * 0.026)
-                            font.capitalization: Font.SmallCaps
-                            visible: isNaN(api.device.batteryPercent) ? false : showPercent
-                        }
-
-                        BatteryIcon {
-                            id: batteryIcon
-                            width: Math.round(screenheight * 0.0433)
-                            height: width / 1.5
-                            anchors.verticalCenter: parent.verticalCenter
-                            level: homeScreenContainer.batteryStatus
-                            visible: !isNaN(api.device.batteryPercent)
-                            layer.enabled: true
-                            layer.effect: ColorOverlay {
-                                color: (batteryIcon.level <= 20 && !api.device.batteryCharging) ? "#EF4444" : theme.text
-                                antialiasing: true
-                                cached: true
-                            }
-                        }
-
-                        Image {
-                            id: chargingIcon
-                            height: Math.round(screenheight * 0.034)
-                            width: height * 0.7
-                            anchors.verticalCenter: parent.verticalCenter
-                            fillMode: Image.PreserveAspectFit
-                            source: "../assets/images/charging.svg"
-                            sourceSize.width: 64
-                            sourceSize.height: 64
-                            smooth: true
-                            visible: api.device.batteryCharging && batteryIcon.level < 99
-                            layer.enabled: true
-                            layer.effect: ColorOverlay {
-                                color: theme.text
-                                antialiasing: true
-                                cached: true
-                            }
-                        }
-
-                        Image {
-                            id: wifiIcon
-                            width: Math.round(screenheight * 0.038)
-                            height: width
-                            anchors.verticalCenter: parent.verticalCenter
-                            fillMode: Image.PreserveAspectFit
-                            source: "../assets/images/navigation/wifi.svg"
-                            sourceSize.width: 64
-                            sourceSize.height: 64
-                            visible: (settings.showWifi === "Yes")
-                            layer.enabled: true
-                            layer.effect: ColorOverlay {
-                                color: theme.text
-                                antialiasing: true
-                                cached: true
-                            }
-                        }
-                    }
+                    anchors.right: parent.right
                 }
             }
         }
@@ -784,7 +675,7 @@ FocusScope {
             }
             height: Math.round(screenheight * (parseFloat(settings.homeCardSize) / 100))
             focus: true
-            onUserInteracted: sysTime.set()
+            onUserInteracted: statusIcons.refresh()
             onDownPressed: {
                 var target = root.firstVisibleMenuButton();
                 if (target) {

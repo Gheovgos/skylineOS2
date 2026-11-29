@@ -30,6 +30,13 @@ FocusScope {
         }
 
         ListElement {
+            settingName: "Font"
+            settingSubtitle: "(Custom: add assets/fonts/custom.ttf)"
+            setting: "Nintendo,System,Custom"
+            type: "toggle"
+        }
+
+        ListElement {
             settingName: "Game Background"
             settingSubtitle: ""
             setting: "Yes,No"
@@ -892,6 +899,8 @@ FocusScope {
         api.memory.unset("Display Battery PercentageIndex");
         api.memory.unset("Display Wifi Icon");
         api.memory.unset("Display Wifi IconIndex");
+        api.memory.unset("Font");
+        api.memory.unset("FontIndex");
         api.memory.unset("Home Card Size");
         api.memory.unset("Max games on Home Screen");
         api.memory.unset("Enable DropShadows");

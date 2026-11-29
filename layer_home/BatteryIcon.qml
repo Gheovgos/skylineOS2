@@ -1,34 +1,47 @@
 import QtQuick 2.15
-import QtGraphicalEffects 1.12
 
 Item {
-    property int level // 0-100 levels
+    id: battery
 
-    function getBatteryIcon()
-    {
-        if (level >= 0 && level <= 20)
-            return "../assets/images/battery-empty.svg" // fa-battery-empty
-        else if (level >= 21 && level <= 40)
-            return "../assets/images/battery-quarter.svg"  // fa-battery-quarter
-        else if (level >= 41 && level <= 60)
-            return "../assets/images/battery-half.svg"  // fa-battery-half
-        else if (level >= 61 && level <= 80)
-            return "../assets/images/battery-three-quarters.svg" // fa-battery-three-quarters
-        else if (level >= 81 && level <= 100)
-            return "../assets/images/battery-full.svg"  // fa-battery-full
-        else
-            return "../assets/images/battery-empty.svg"  // fa-battery-empty
-    }
+    property int level: 0
+    property bool charging: false
+    property color tint: "white"
+    property color lowTint: "#EF4444"
 
-    Image {
-        width: Math.round(screenheight * 0.0433)
-        height: width / 1.5
-        anchors {
-            verticalCenter: parent.verticalCenter
+    readonly property bool low: level <= 20 && !charging
+    readonly property color activeTint: low ? lowTint : tint
+    readonly property real capWidth: Math.max(2, Math.round(height * 0.14))
+    readonly property real capGap: Math.max(1, Math.round(height * 0.06))
+    readonly property real stroke: Math.max(1.5, Math.round(height * 0.09))
+    readonly property real inset: stroke + Math.max(1, Math.round(height * 0.07))
+
+    Rectangle {
+        id: body
+        anchors.verticalCenter: parent.verticalCenter
+        width: battery.width - battery.capWidth - battery.capGap
+        height: battery.height
+        radius: height * 0.32
+        color: "transparent"
+        border.width: battery.stroke
+        border.color: battery.activeTint
+
+        Rectangle {
+            x: battery.inset
+            anchors.verticalCenter: parent.verticalCenter
+            height: parent.height - battery.inset * 2
+            width: Math.max(0, Math.round((parent.width - battery.inset * 2) * Math.min(100, Math.max(0, battery.level)) / 100))
+            radius: height * 0.3
+            color: battery.activeTint
+            visible: width > 0
         }
-        source: getBatteryIcon();
-        sourceSize { width: 128; height:64 }
-        smooth: true
     }
 
+    Rectangle {
+        x: body.width + battery.capGap
+        anchors.verticalCenter: parent.verticalCenter
+        width: battery.capWidth
+        height: Math.round(body.height * 0.4)
+        radius: width / 2
+        color: battery.activeTint
+    }
 }
