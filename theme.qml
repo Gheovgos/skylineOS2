@@ -2,6 +2,7 @@
 // Se un giorno mi leggerai, sappi che ti amo, Molly. Addio 24/05/2012 - 04/09/2026
 
 import QtQuick 2.12
+import QtQuick.Window 2.2
 import QtQuick.Layouts 1.11
 import SortFilterProxyModel 0.2
 import QtMultimedia 5.9
@@ -273,6 +274,25 @@ FocusScope {
         return typeof (hiddenApps.find(i => i.includes(title))) != "undefined";
     }
 
+    readonly property bool hideAndroidApps: {
+        var mode = api.memory.has("Android Apps on Home") ? api.memory.get("Android Apps on Home") : "Auto";
+        if (mode === "Hide")
+            return true;
+        if (mode === "Show")
+            return false;
+        return !!api.secondary && api.secondary.available === true;
+    }
+
+    function isAndroidApp(collections) {
+        if (!collections)
+            return false;
+        for (var i = 0; i < collections.count; i++) {
+            if (collections.get(i).shortName.toLowerCase() === "android")
+                return true;
+        }
+        return false;
+    }
+
     //Hide Popup
     Rectangle {
         id: hideConfirmPopup
@@ -503,9 +523,6 @@ FocusScope {
     FontLoader {
         id: titleFont
         source: {
-            console.log("+++++++++++++++++++++")
-            console.log(settings.font)
-            console.log(settings)
             switch (settings.font) {
             case "Custom":
                 return "assets/fonts/custom.ttf";
@@ -937,13 +954,11 @@ FocusScope {
         state: "homescreen";
         refreshSettings();
         popToStackTimer();
-        for (let i = 0; i < api.allGames.count; i++)
-            console.log(api.allGames.get(i).title);
 
         currentCollection = -1;
         api.memory.unset('Last Collection');
         homeSfx.play();
-        api.secondary.load(Qt.resolvedUrl("layer_2ds/SecondScreenHome.qml"));
+        api.secondary.load(Qt.resolvedUrl("layer_2ds/SecondScreen.qml"));
         api.secondary.game = currentGame;
     }
 
@@ -953,6 +968,7 @@ FocusScope {
     HomeScreen {
         id: homeScreen
         hiddenApps: root.hiddenApps
+        hideAndroidApps: root.hideAndroidApps
         focus: true
         anchors {
             left: parent.left
@@ -1351,5 +1367,25 @@ FocusScope {
         id: newUserSfx
         source: "assets/audio/NewUser.wav"
         volume: 1.0
+    }
+
+    readonly property bool secondScreenPreview: api.memory.get("Second Screen Preview") === "Yes"
+
+    onSecondScreenPreviewChanged: secondScreenWindow.visible = secondScreenPreview
+
+    Window {
+        id: secondScreenWindow
+        title: "Second Screen Preview"
+        width: 800
+        height: 600
+        color: "black"
+        visible: root.secondScreenPreview
+
+        Loader {
+            anchors.fill: parent
+            active: secondScreenWindow.visible
+            source: "layer_2ds/SecondScreen.qml"
+            onLoaded: item.game = Qt.binding(function () { return root.currentGame; })
+        }
     }
 }

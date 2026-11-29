@@ -39,8 +39,10 @@ Item {
         filters: ExpressionFilter {
             expression: {
                 hiddenApps;
+                hideAndroidApps;
+                if (hideAndroidApps && isAndroidApp(model.collections))
+                    return false;
                 var showHidden = api.memory.get("Show Hidden Apps") === "Yes";
-                //console.log("Dentro ListAllGames. Sorting: ", isAppHidden(model.title), model.title)
                 return showHidden || !isAppHidden(model.title);
             }
         }

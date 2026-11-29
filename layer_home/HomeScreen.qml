@@ -10,6 +10,9 @@ FocusScope {
     property int lastHomeSwitcherIndex: 0
     property bool raProfileVisible: false
     property var hiddenApps: []
+    property bool hideAndroidApps: false
+
+    onHideAndroidAppsChanged: rebuildGamesList()
     property bool expandedPanelOpen: homeSwitcher.anyExpanded
 
     property string hiddenSnapshot: ""

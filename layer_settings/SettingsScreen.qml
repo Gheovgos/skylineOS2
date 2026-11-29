@@ -72,6 +72,13 @@ FocusScope {
         }
 
         ListElement {
+            settingName: "Android Apps on Home"
+            settingSubtitle: "(Auto: hidden with a second screen)"
+            setting: "Auto,Show,Hide"
+            type: "toggle"
+        }
+
+        ListElement {
             settingName: "Repository"
             settingSubtitle: ""
             setting: "Open"
@@ -352,6 +359,24 @@ FocusScope {
             settingSubtitle: ""
             setting: ""
             type: "input"
+        }
+        ListElement {
+            settingName: "Second Screen Preview"
+            settingSubtitle: "(Desktop window)"
+            setting: "No,Yes"
+            type: "toggle"
+        }
+        ListElement {
+            settingName: "Second Screen Apps Columns"
+            settingSubtitle: ""
+            setting: "4,1,2,3,5,6,7,8"
+            type: "toggle"
+        }
+        ListElement {
+            settingName: "Second Screen Apps Rows"
+            settingSubtitle: ""
+            setting: "2,1,3,4,5,6"
+            type: "toggle"
         }
         ListElement {
             settingName: "Memory Viewer"
@@ -921,6 +946,14 @@ FocusScope {
         api.memory.unset("Display Wifi IconIndex");
         api.memory.unset("Font");
         api.memory.unset("FontIndex");
+        api.memory.unset("Android Apps on Home");
+        api.memory.unset("Android Apps on HomeIndex");
+        api.memory.unset("Second Screen Preview");
+        api.memory.unset("Second Screen PreviewIndex");
+        api.memory.unset("Second Screen Apps Columns");
+        api.memory.unset("Second Screen Apps ColumnsIndex");
+        api.memory.unset("Second Screen Apps Rows");
+        api.memory.unset("Second Screen Apps RowsIndex");
         api.memory.unset("Home Card Size");
         api.memory.unset("Max games on Home Screen");
         api.memory.unset("Enable DropShadows");

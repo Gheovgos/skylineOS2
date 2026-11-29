@@ -45,6 +45,9 @@ Item {
         filters: ExpressionFilter {
             expression: {
                 hiddenApps;
+                hideAndroidApps;
+                if (hideAndroidApps && isAndroidApp(model.collections))
+                    return false;
                 var showHidden = api.memory.get("Show Hidden Apps") === "Yes";
                 return showHidden || !isAppHidden(model.title);
             }
