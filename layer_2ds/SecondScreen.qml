@@ -3,7 +3,7 @@ import QtQuick 2.15
 Rectangle {
     id: root
 
-    property var game: api.secondary ? api.secondary.game : null
+    property var game: api.secondaryScreen ? api.secondaryScreen.game : null
     property int currentTab: 0
 
     readonly property bool dark: api.memory.get("Dark Mode") !== "No"

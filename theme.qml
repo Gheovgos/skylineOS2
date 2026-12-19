@@ -288,7 +288,7 @@ FocusScope {
             return true;
         if (mode === "Show")
             return false;
-        return !!api.secondary && api.secondary.available === true;
+        return !!api.secondaryScreen && api.secondaryScreen.available === true;
     }
 
     function isAndroidApp(collections) {
@@ -968,11 +968,11 @@ FocusScope {
         currentCollection = -1;
         api.memory.unset('Last Collection');
         homeSfx.play();
-        api.secondary.load(Qt.resolvedUrl("layer_2ds/SecondScreen.qml"));
-        api.secondary.game = currentGame;
+        api.secondaryScreen.load(Qt.resolvedUrl("layer_2ds/SecondScreen.qml"));
+        api.secondaryScreen.game = currentGame;
     }
 
-    onCurrentGameChanged: api.secondary.game = currentGame
+    onCurrentGameChanged: api.secondaryScreen.game = currentGame
 
     // Home screen
     HomeScreen {
@@ -1398,4 +1398,26 @@ FocusScope {
             onLoaded: item.game = Qt.binding(function () { return root.currentGame; })
         }
     }
+    
+    Rectangle {
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.margins: 20
+    width: dsInfo.implicitWidth + 30
+    height: dsInfo.implicitHeight + 30
+    color: "#CC000000"
+    radius: 10
+    z: 99999
+
+    Text {
+        id: dsInfo
+        anchors.centerIn: parent
+        color: "white"
+        font.pixelSize: 22
+        text: !api.secondaryScreen ? "secondaryScreen: undefined"
+            : "available: " + api.secondaryScreen.available
+            + "\nactive: " + api.secondaryScreen.active
+            + "\nsize: " + api.secondaryScreen.displayWidth + "x" + api.secondaryScreen.displayHeight
+    }
+}
 }
