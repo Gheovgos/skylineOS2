@@ -1398,26 +1398,4 @@ FocusScope {
             onLoaded: item.game = Qt.binding(function () { return root.currentGame; })
         }
     }
-    
-    Rectangle {
-    anchors.top: parent.top
-    anchors.left: parent.left
-    anchors.margins: 20
-    width: dsInfo.implicitWidth + 30
-    height: dsInfo.implicitHeight + 30
-    color: "#CC000000"
-    radius: 10
-    z: 99999
-
-    Text {
-        id: dsInfo
-        anchors.centerIn: parent
-        color: "white"
-        font.pixelSize: 22
-        text: !api.secondaryScreen ? "secondaryScreen: undefined"
-            : "available: " + api.secondaryScreen.available
-            + "\nactive: " + api.secondaryScreen.active
-            + "\nsize: " + api.secondaryScreen.displayWidth + "x" + api.secondaryScreen.displayHeight
-    }
-}
 }
